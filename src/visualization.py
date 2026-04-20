@@ -3,6 +3,7 @@
 from typing import Dict, List, Optional, Tuple
 
 import matplotlib.pyplot as plt
+import matplotlib.animation as animation
 import networkx as nx
 import numpy as np
 
@@ -104,3 +105,73 @@ def plot_sir_curves(
     ax.grid(alpha=0.3)
 
     return fig, ax
+
+
+def animate_epidemic(
+    model: SIRModel,
+    interval: int = 300,
+    title: str = "SIR Epidemic Spread",
+    figsize: Tuple[int, int] = (9, 7),
+) -> animation.FuncAnimation:
+    """Create a frame-by-frame animation of the epidemic spreading on the graph.
+
+    Node positions are fixed across all frames. Each frame corresponds to one
+    simulation step stored in model.history.
+
+    Args:
+        model: A SIRModel instance after calling run() or at least one step().
+        interval: Milliseconds between frames.
+        title: Base title; current step number is appended automatically.
+        figsize: Figure size in inches (width, height).
+
+    Returns:
+        A matplotlib FuncAnimation object. Call plt.show() to display it.
+    """
+    graph = model.graph
+    pos = nx.spring_layout(graph, seed=42)
+    history = model.history
+
+    fig, ax = plt.subplots(figsize=figsize)
+    ax.axis("off")
+
+    legend_elements = [
+        plt.Line2D([0], [0], marker="o", color="w", markerfacecolor=NODE_COLORS[State.SUSCEPTIBLE], markersize=10, label="Susceptible"),
+        plt.Line2D([0], [0], marker="o", color="w", markerfacecolor=NODE_COLORS[State.INFECTED], markersize=10, label="Infected"),
+        plt.Line2D([0], [0], marker="o", color="w", markerfacecolor=NODE_COLORS[State.RECOVERED], markersize=10, label="Recovered"),
+    ]
+
+    def _draw_frame(step: int) -> None:
+        ax.clear()
+        ax.axis("off")
+        ax.legend(handles=legend_elements, loc="upper right", framealpha=0.9)
+
+        states = history[step]
+        node_colors = [NODE_COLORS[states[node]] for node in graph.nodes()]
+        counts = {
+            "S": sum(1 for s in states.values() if s == State.SUSCEPTIBLE),
+            "I": sum(1 for s in states.values() if s == State.INFECTED),
+            "R": sum(1 for s in states.values() if s == State.RECOVERED),
+        }
+        ax.set_title(
+            f"{title}\nStep {step}/{len(history)-1}  |  S={counts['S']}  I={counts['I']}  R={counts['R']}"
+        )
+        nx.draw_networkx(
+            graph,
+            pos=pos,
+            ax=ax,
+            node_color=node_colors,
+            node_size=120,
+            edge_color="#CCCCCC",
+            with_labels=False,
+            width=0.6,
+        )
+
+    anim = animation.FuncAnimation(
+        fig=fig,
+        func=_draw_frame,
+        frames=len(history),
+        interval=interval,
+        repeat=False,
+    )
+
+    return anim
