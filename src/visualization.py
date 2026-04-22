@@ -1,11 +1,10 @@
 """Static and animated visualization for the SIR epidemic model."""
 
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, Optional, Tuple
 
-import matplotlib.pyplot as plt
 import matplotlib.animation as animation
+import matplotlib.pyplot as plt
 import networkx as nx
-import numpy as np
 
 from src.sir import State, SIRModel
 

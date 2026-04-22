@@ -1,5 +1,7 @@
 """Entry point: run the SIR epidemic simulation with animated visualization."""
 
+import matplotlib.pyplot as plt
+
 from src.graph import generate_graph, graph_summary
 from src.sir import SIRModel
 from src.visualization import animate_epidemic
@@ -38,7 +40,6 @@ def main() -> None:
         interval=FRAME_INTERVAL_MS,
         title=f"SIR Epidemic  (β={BETA}, γ={GAMMA}, n={N_NODES})",
     )
-    import matplotlib.pyplot as plt
     plt.show()
 
 
